@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Slideshow</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #111111;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Header Info Bar */
+        .header {
+            text-align: center;
+            padding: 15px;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #ccc;
+        }
+        .counter {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* Main Slideshow Viewport */
+        .slideshow-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .slide-wrapper {
+            max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .slide-wrapper img {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 6px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        /* Navigation Arrows */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            font-size: 2rem;
+            padding: 15px 20px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+            user-select: none;
+            z-index: 10;
+        }
+        .nav-btn:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+        .prev { left: 20px; }
+        .next { right: 20px; }
+
+        /* Bottom Thumbnail Strip Container */
+        .thumbnail-strip {
+            background-color: #1a1a1a;
+            border-top: 1px solid #333;
+            padding: 10px 0;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        .thumb {
+            width: 60px;
+            height: 45px;
+            object-fit: cover;
+            border-radius: 3px;
+            cursor: pointer;
+            opacity: 0.4;
+            border: 2px solid transparent;
+            transition: opacity 0.2s, border-color 0.2s;
+            flex-shrink: 0;
+        }
+        .thumb:hover, .thumb.active {
+            opacity: 1;
+        }
+        .thumb.active {
+            border-color: #0076ff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Wedding Slideshow</h1>
+        <div class="counter" id="imageCounter">Image 1 of 47</div>
+    </div>
+
+    <div class="slideshow-container">
+        <button class="nav-btn prev" onclick="changeSlide(-1)">&#10094;</button>
+        
+        <div class="slide-wrapper">
+            <a id="imageLink" href="#" target="_blank">
+                <img id="mainImage" src="" alt="Slideshow Image">
+            </a>
+        </div>
+
+        <button class="nav-btn next" onclick="changeSlide(1)">&#10095;</button>
+    </div>
+
+    <div class="thumbnail-strip" id="thumbStrip"></div>
+
+    <script>
+      const imageIds = [
+	        "https://i.gyazo.com/8fbe775e84ba2859d423679da793af4f.png",
+      "https://i.gyazo.com/5dd4c67ae038cd160191ea8b77c449de.png",
+      "https://i.gyazo.com/458fb13a9cb7c8e26a6b53083d58843b.png",
+      "https://i.gyazo.com/1742ed4a26e649470c6930571f9bd890.png",
+      "https://i.gyazo.com/0708c01b1c24dd61546df8c9d52ffc35.png",
+      "https://i.gyazo.com/6f54faeb804a832f95c3520648d2dd61.png",
+      "https://i.gyazo.com/f137b1be5e8735a27ff8229d21afecec.png",
+      "https://i.gyazo.com/32cc558d966e33a1ee30b130a2d0545a.png",
+      "https://i.gyazo.com/1db21ee81d40156d53ba8395e6833049.png",
+      "https://i.gyazo.com/0b712d20b836b3644bd0f0a232b12825.png",
+      "https://i.gyazo.com/b1b21af2000bfcd8c4acd77eae04b738.png",
+      "https://i.gyazo.com/884a315709403210f6594228abb9e03f.png",
+      "https://i.gyazo.com/ca6137334b333ac4e9a4a42221e08348.png",
+      "https://i.gyazo.com/22aa60e76c407ca549a19c614e10d0ce.png",
+      "https://i.gyazo.com/6b4fa21adb0abb1ef48ec98b17d3a2bc.png",
+      "https://i.gyazo.com/cec971d3a40f0784247cf6b678816b80.png",
+      "https://i.gyazo.com/bbee3202cdea993f8026fcfa927c6b4c.png",
+      "https://i.gyazo.com/7c44aec1095cefe3f1815faf22760ad9.png",
+      "https://i.gyazo.com/64859de29197a3c6ed74eae85dce3295.png",
+      "https://i.gyazo.com/2b7fc215a2f6f7e7fe6627630fbae367.png",
+      "https://i.gyazo.com/bf4ec08ff315e74e6c907ba20548cb25.png",
+      "https://i.gyazo.com/5744aab88ecb318095c21e778d22d11f.png",
+      "https://i.gyazo.com/bb8bb418b6747a1a233319ced73efceb.png",
+      "https://i.gyazo.com/59fffe8f21f824c9286e8ecd77abce2a.png",
+      "https://i.gyazo.com/720023bb45fc473686e77415959a86b6.png",
+      "https://i.gyazo.com/281d528c80818e2d9b446ac0dcb4b495.png",
+      "https://i.gyazo.com/35b4f3e84e34fea8a588c4e6b0c26d33.png",
+      "https://i.gyazo.com/75e59746cee8883defa0d381dec3d8e7.png",
+      "https://i.gyazo.com/d7da7937914db51cab96fdd403805def.png",
+      "https://i.gyazo.com/05c31be2b3e3a9ed0165a765d9e78f13.png",
+      "https://i.gyazo.com/10f6341880888d82d8bcb99e24fd1180.png",
+      "https://i.gyazo.com/37fa19430ad073a0fe5de91e8629cb96.png",
+      "https://i.gyazo.com/84d6130a5a00faf4e15fb3c3b653eab5.png",
+      "https://i.gyazo.com/7475177e039cc69a09d63b5eff7a943d.png",
+      "https://i.gyazo.com/49ee52f91790917448f15395d7fe4ba7.png",
+      "https://i.gyazo.com/e16f817056eb7d449f6562650729b193.png",
+      "https://i.gyazo.com/a3f45ebb2d2b42795aa34f9f6517a61b.png",
+      "https://i.gyazo.com/09242af1b180c8fa2b7f5768c5925d4b.png",
+      "https://i.gyazo.com/0cb7c733a9a5bdc97e3814aa91a90bcd.png",
+      "https://i.gyazo.com/10dcb28d3ba19ae93e8439d747679b79.png",
+      "https://i.gyazo.com/47487af17e15d55f93b951865b21a281.png",
+      "https://i.gyazo.com/e42a04709181a3e84f9cf33f858d0459.png",
+      "https://i.gyazo.com/0c7fbe9f189ede2339842a1783ccd595.png",
+      "https://i.gyazo.com/9600b48bb1216bf692da4b31b83fa48c.png",
+      "https://i.gyazo.com/2c27128df421506f404b7296531b62b4.png",
+      "https://i.gyazo.com/80392427546bc4862b876927ee9417ea.png",
+      "https://i.gyazo.com/aae55e4ee542cb1a4ba6fb9e5e2c97fe.png"
+        ];
+
+        let currentIndex = 0;
+        const mainImage = document.getElementById('mainImage');
+        const imageLink = document.getElementById('imageLink');
+        const imageCounter = document.getElementById('imageCounter');
+        const thumbStrip = document.getElementById('thumbStrip');
+
+        // 2. Initialize the bottom thumbnails dynamically
+        imageIds.forEach((id, index) => {
+            const thumbUrl = `https://gyazo.com{id}.png`;
+            const img = document.createElement('img');
+            img.src = thumbUrl;
+            img.className = 'thumb';
+            img.alt = `Thumb ${index + 1}`;
+            img.onclick = () => jumpToSlide(index);
+            thumbStrip.appendChild(img);
+        });
+
+        // 3. Update active slide elements
+        function updateSlideshow() {
+            const currentId = imageIds[currentIndex];
+            const directUrl = `${currentId}`;
+            
+            // Fade effect transition
+            mainImage.style.opacity = 0;
+            
+            setTimeout(() => {
+                mainImage.src = directUrl;
+                imageLink.href = directUrl;
+                imageCounter.innerText = `Image ${currentIndex + 1} of ${imageIds.length}`;
+                
+                // Manage active state classes on thumbnails
+                const thumbs = document.querySelectorAll('.thumb');
+                thumbs.forEach((thumb, idx) => {
+                    if(idx === currentIndex) {
+                        thumb.classList.add('active');
+                        thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    } else {
+                        thumb.classList.remove('active');
+                    }
+                });
+                
+                mainImage.style.opacity = 1;
+            }, 150);
+        }
+
+        // Relative navigation button actions (Wrap around logic)
+        function changeSlide(direction) {
+            currentIndex += direction;
+            if (currentIndex >= imageIds.length) currentIndex = 0;
+            if (currentIndex < 0) currentIndex = imageIds.length - 1;
+            updateSlideshow();
+        }
+
+        // Jump to specific slide when clicking a thumbnail
+        function jumpToSlide(index) {
+            currentIndex = index;
+            updateSlideshow();
+        }
+
+        // 4. Arrow Keyboard Shortcut Listeners
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+            if (e.key === 'ArrowRight') changeSlide(1);
+        });
+
+        // Fire up initial view load
+        updateSlideshow();
+    </script>
+</body>
+</html>
