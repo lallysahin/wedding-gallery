@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Gyazo Gallery</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f6f8fa;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #24292f;
+            margin-bottom: 30px;
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .gallery-item {
+            background: #ffffff;
+            border: 1px solid #d0d7de;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .gallery-item a {
+            display: block;
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Gyazo Image Gallery (47 Items)</h1>
+    <div class="gallery" id="galleryContainer"></div>
+
+    <script>
+        // 1. PASTE YOUR 47 GYAZO IMAGE IDs HERE
+        // Replace these placeholder IDs with your actual 12-character or 32-character Gyazo image hashes
+        const imageIds = [
+      "https://i.gyazo.com/8fbe775e84ba2859d423679da793af4f.png",
+      "https://i.gyazo.com/5dd4c67ae038cd160191ea8b77c449de.png",
+      "https://i.gyazo.com/458fb13a9cb7c8e26a6b53083d58843b.png",
+      "https://i.gyazo.com/1742ed4a26e649470c6930571f9bd890.png",
+      "https://i.gyazo.com/0708c01b1c24dd61546df8c9d52ffc35.png",
+      "https://i.gyazo.com/6f54faeb804a832f95c3520648d2dd61.png",
+      "https://i.gyazo.com/f137b1be5e8735a27ff8229d21afecec.png",
+      "https://i.gyazo.com/32cc558d966e33a1ee30b130a2d0545a.png",
+      "https://i.gyazo.com/1db21ee81d40156d53ba8395e6833049.png",
+      "https://i.gyazo.com/0b712d20b836b3644bd0f0a232b12825.png",
+      "https://i.gyazo.com/b1b21af2000bfcd8c4acd77eae04b738.png",
+      "https://i.gyazo.com/884a315709403210f6594228abb9e03f.png",
+      "https://i.gyazo.com/ca6137334b333ac4e9a4a42221e08348.png",
+      "https://i.gyazo.com/22aa60e76c407ca549a19c614e10d0ce.png",
+      "https://i.gyazo.com/6b4fa21adb0abb1ef48ec98b17d3a2bc.png",
+      "https://i.gyazo.com/cec971d3a40f0784247cf6b678816b80.png",
+      "https://i.gyazo.com/bbee3202cdea993f8026fcfa927c6b4c.png",
+      "https://i.gyazo.com/7c44aec1095cefe3f1815faf22760ad9.png",
+      "https://i.gyazo.com/64859de29197a3c6ed74eae85dce3295.png",
+      "https://i.gyazo.com/2b7fc215a2f6f7e7fe6627630fbae367.png",
+      "https://i.gyazo.com/bf4ec08ff315e74e6c907ba20548cb25.png",
+      "https://i.gyazo.com/5744aab88ecb318095c21e778d22d11f.png",
+      "https://i.gyazo.com/bb8bb418b6747a1a233319ced73efceb.png",
+      "https://i.gyazo.com/59fffe8f21f824c9286e8ecd77abce2a.png",
+      "https://i.gyazo.com/720023bb45fc473686e77415959a86b6.png",
+      "https://i.gyazo.com/281d528c80818e2d9b446ac0dcb4b495.png",
+      "https://i.gyazo.com/35b4f3e84e34fea8a588c4e6b0c26d33.png",
+      "https://i.gyazo.com/75e59746cee8883defa0d381dec3d8e7.png",
+      "https://i.gyazo.com/d7da7937914db51cab96fdd403805def.png",
+      "https://i.gyazo.com/05c31be2b3e3a9ed0165a765d9e78f13.png",
+      "https://i.gyazo.com/10f6341880888d82d8bcb99e24fd1180.png",
+      "https://i.gyazo.com/37fa19430ad073a0fe5de91e8629cb96.png",
+      "https://i.gyazo.com/84d6130a5a00faf4e15fb3c3b653eab5.png",
+      "https://i.gyazo.com/7475177e039cc69a09d63b5eff7a943d.png",
+      "https://i.gyazo.com/49ee52f91790917448f15395d7fe4ba7.png",
+      "https://i.gyazo.com/e16f817056eb7d449f6562650729b193.png",
+      "https://i.gyazo.com/a3f45ebb2d2b42795aa34f9f6517a61b.png",
+      "https://i.gyazo.com/09242af1b180c8fa2b7f5768c5925d4b.png",
+      "https://i.gyazo.com/0cb7c733a9a5bdc97e3814aa91a90bcd.png",
+      "https://i.gyazo.com/10dcb28d3ba19ae93e8439d747679b79.png",
+      "https://i.gyazo.com/47487af17e15d55f93b951865b21a281.png",
+      "https://i.gyazo.com/e42a04709181a3e84f9cf33f858d0459.png",
+      "https://i.gyazo.com/0c7fbe9f189ede2339842a1783ccd595.png",
+      "https://i.gyazo.com/9600b48bb1216bf692da4b31b83fa48c.png",
+      "https://i.gyazo.com/2c27128df421506f404b7296531b62b4.png",
+      "https://i.gyazo.com/80392427546bc4862b876927ee9417ea.png",
+      "https://i.gyazo.com/aae55e4ee542cb1a4ba6fb9e5e2c97fe.png"
+
+        ];
+
+        const container = document.getElementById('galleryContainer');
+
+        // 2. Automatically generate the elements for all 47 images
+        imageIds.forEach((id, index) => {
+            const directUrl = `{id}`;
+            
+            const item = document.createElement('div');
+            item.className = 'gallery-item';
+            
+            item.innerHTML = `
+                <a href="${directUrl}" target="_blank">
+                    <img src="${directUrl}" alt="Gyazo Image ${index + 1}" loading="lazy">
+                </a>
+            `;
+            container.appendChild(item);
+        });
+    </script>
+</body>
+</html>
