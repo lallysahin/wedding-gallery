@@ -194,7 +194,7 @@
 
         // 2. Initialize the bottom thumbnails dynamically
         imageIds.forEach((id, index) => {
-            const thumbUrl = `https://gyazo.com{id}.png`;
+            const thumbUrl = `${id}`;
             const img = document.createElement('img');
             img.src = thumbUrl;
             img.className = 'thumb';
